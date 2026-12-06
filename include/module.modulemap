@@ -1,0 +1,4 @@
+module TypstCore {
+  header "typst_core.h"
+  export *
+}
