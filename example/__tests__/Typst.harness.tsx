@@ -288,6 +288,21 @@ describe("createTypstEditor", () => {
     expect(editor.page.get()).toBeDefined();
   });
 
+  it("keeps the first typeset's timing, and counts every typeset", async () => {
+    const editor = createTypstEditor({ text: A5_TEXT, width: WIDTH });
+    await waitFor(() => {
+      expect(editor.timings.get()).toBeDefined();
+    });
+    const first = editor.timings.get()?.first;
+
+    editor.text.set(BROKEN_TEXT);
+
+    await waitFor(() => {
+      expect(editor.timings.get()).toMatchObject({ count: 2 });
+    });
+    expect(editor.timings.get()?.first).toBe(first);
+  });
+
   it("draws the page asked for", async () => {
     const editor = createTypstEditor({
       text: "One #pagebreak() Two",
