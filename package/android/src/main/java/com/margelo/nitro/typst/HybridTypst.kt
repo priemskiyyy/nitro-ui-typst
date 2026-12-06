@@ -1,0 +1,51 @@
+package com.margelo.nitro.typst
+
+import android.content.ClipData
+import android.content.Intent
+import android.graphics.Typeface
+import android.text.InputType
+import android.webkit.MimeTypeMap
+import android.widget.EditText
+import androidx.core.content.FileProvider
+import com.margelo.nitro.core.Promise
+import com.margelo.nitro.renderer.AndroidHost
+import com.margelo.nitro.renderer.HybridTextInputSpec
+import com.margelo.nitro.renderer.NativeView
+import java.io.File
+
+/** Typst documents, and what an app needs around them. NitroUI calls it on the main thread, where views live. */
+class HybridTypst : HybridTypstSpec() {
+  companion object : HybridTypstSpec.Companion {
+    override fun createDocument(): HybridTypstDocumentSpec {
+      checkMainThread()
+      return HybridTypstDocument()
+    }
+
+    override fun setUpEditor(input: HybridTextInputSpec) {
+      checkMainThread()
+      val editor = (input as NativeView).nativeState.view
+      require(input.multiline && editor is EditText) { "Only a multiline TextInput can be set up for typing Typst." }
+      editor.inputType = editor.inputType or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+      editor.typeface = Typeface.MONOSPACE
+    }
+
+    override fun share(path: String): Promise<Unit> {
+      checkMainThread()
+      val file = File(path)
+      require(file.isFile) { "There's no file at $path to share." }
+      val activity = AndroidHost.activity
+      // Another app reads the file through the app's FileProvider, which shares only the folder PDFs are written to.
+      val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.typst", file)
+      val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension) ?: "application/octet-stream"
+      val intent =
+        Intent(Intent.ACTION_SEND)
+          .setType(type)
+          .putExtra(Intent.EXTRA_STREAM, uri)
+          .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      // The chooser shows a preview of the file only when the clip data has it too.
+      intent.clipData = ClipData.newRawUri(file.name, uri)
+      activity.startActivity(Intent.createChooser(intent, null))
+      return Promise.resolved(Unit)
+    }
+  }
+}
