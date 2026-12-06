@@ -6,10 +6,10 @@ import {
   useTypstValue,
 } from "nitro-ui-typst";
 
+import { usePalette } from "hooks/usePalette";
 import type { BenchmarkReport } from "types/BenchmarkReport";
 import type { Summary } from "types/Summary";
 import { formatMilliseconds } from "utils/formatMilliseconds";
-import { usePalette } from "hooks/usePalette";
 
 type BenchmarkReportRowsProps = {
   report: BenchmarkReport;

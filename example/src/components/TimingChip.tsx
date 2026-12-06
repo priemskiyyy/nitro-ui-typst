@@ -6,9 +6,9 @@ import {
   useTypstValue,
 } from "nitro-ui-typst";
 
+import { usePalette } from "hooks/usePalette";
 import { useTapGesture } from "hooks/useTapGesture";
 import { formatMilliseconds } from "utils/formatMilliseconds";
-import { usePalette } from "hooks/usePalette";
 
 type TimingChipProps = {
   timings: ObservableValue<TypesetTimings | undefined>;

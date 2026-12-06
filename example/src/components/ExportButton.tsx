@@ -4,8 +4,8 @@ import { Text, View } from "nitro-ui-renderer";
 import { Typst, type TypstEditor } from "nitro-ui-typst";
 
 import { PDF_FILE_NAME } from "constants/PDF";
-import { useTapGesture } from "hooks/useTapGesture";
 import { usePalette } from "hooks/usePalette";
+import { useTapGesture } from "hooks/useTapGesture";
 
 type ExportButtonProps = {
   editor: TypstEditor;

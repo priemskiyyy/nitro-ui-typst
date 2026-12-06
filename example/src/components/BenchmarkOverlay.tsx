@@ -3,9 +3,9 @@ import { Text, View } from "nitro-ui-renderer";
 import type { ObservableValue, TypesetTimings } from "nitro-ui-typst";
 
 import BenchmarkReportRows from "components/BenchmarkReportRows";
+import { usePalette } from "hooks/usePalette";
 import { useTapGesture } from "hooks/useTapGesture";
 import type { BenchmarkState } from "types/BenchmarkState";
-import { usePalette } from "hooks/usePalette";
 
 type BenchmarkOverlayProps = {
   state: BenchmarkState;

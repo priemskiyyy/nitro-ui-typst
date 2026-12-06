@@ -21,12 +21,10 @@ final class TypstEngine {
 
   /// What went wrong in the last compile or PDF export, and the line of the text it's on, from 0, if it's on one.
   var failure: (message: String, line: Int?)? {
-    let failure = UnsafeMutablePointer<TypstFailure>.allocate(capacity: 1)
-    defer { failure.deallocate() }
-    guard typst_document_failure(document, failure) else {
+    var found = TypstFailure()
+    guard typst_document_failure(document, &found) else {
       return nil
     }
-    let found = failure.pointee
     let message = String(decoding: UnsafeBufferPointer(start: found.message, count: found.message_length), as: UTF8.self)
     return (message, found.has_line ? found.line : nil)
   }

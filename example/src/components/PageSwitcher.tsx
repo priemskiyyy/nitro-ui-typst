@@ -8,8 +8,8 @@ import {
 } from "nitro-ui-typst";
 
 import { GUTTER } from "constants/LAYOUT";
-import { useTapGesture } from "hooks/useTapGesture";
 import { usePalette } from "hooks/usePalette";
+import { useTapGesture } from "hooks/useTapGesture";
 
 type PageSwitcherProps = {
   page: ObservableValue<Page | undefined>;
