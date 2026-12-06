@@ -33,12 +33,12 @@ const typeKeystroke = async (
   width: number
 ): Promise<Keystroke> => {
   const text = DOCUMENT.replace(KEYSTROKES_AFTER, KEYSTROKES_AFTER + typed);
-  const start = Date.now();
+  const start = performance.now();
   const result = await typeset(document, text, width);
   return {
     compile: result.compileMilliseconds,
     render: result.renderMilliseconds,
-    roundTrip: Date.now() - start,
+    roundTrip: performance.now() - start,
   };
 };
 
