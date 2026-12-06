@@ -100,6 +100,7 @@ The same Rust core, built as a static library for each ABI and linked into Nitro
 ## The demo
 
 - The editor fills the top half and the page the bottom half, both shrinking above the keyboard. The document is a page of everything Typst sets: numbered headings, justified text, the quadratic formula and a table of planets.
+- A tap on the page hides the keyboard, so the page gets its room back. On iOS, so does dragging the editor's text down into the keyboard.
 - It follows the phone's light or dark appearance: the desk, the editor and the chips go dark, and the page stays white paper, as it prints.
 - While the text has errors, a banner over the page says what's wrong and on which line, and the page stays as it was.
 - A document with more than one page gets a switcher over the page.
