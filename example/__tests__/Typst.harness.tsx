@@ -36,7 +36,10 @@ const EMOJI_TEXT = '😀 ünïcödé\n\n#panic("Typst 😀")';
 
 const WIDTH = 200;
 
-/** An empty page with no margins, which has no height, and a page as wide as content with no width, which has no width. */
+/**
+ * An empty page with no margins, which has no height, and a page as wide as content with no width, which has no
+ * width.
+ */
 const NO_HEIGHT_TEXT = "#set page(width: 10pt, height: auto, margin: 0pt)";
 const NO_WIDTH_TEXT =
   "#set page(width: auto, height: auto, margin: 0pt)\n#v(10pt)";
@@ -339,6 +342,34 @@ describe("createTypstEditor", () => {
 
     await waitFor(() => {
       expect(editor.page.get()).toMatchObject({ index: 1, count: 2 });
+    });
+  });
+
+  it("says why it can't draw a page that isn't a whole number from 0, until one is asked for that is", async () => {
+    // The first typeset, of text that typesets and of text with errors, is still on its way back when the page is
+    // asked for, and what it brings mustn't clear what's wrong with the page, or take its place.
+    const editors = [A5_TEXT, BROKEN_TEXT].map((text) =>
+      createTypstEditor({ text, width: WIDTH })
+    );
+    for (const editor of editors) {
+      editor.pageIndex.set(1.5);
+      expect(editor.failure.get()?.message).toContain("whole number");
+    }
+    await waitFor(() => {
+      expect(editors.map((editor) => editor.timings.get())).not.toContain(
+        undefined
+      );
+    });
+    for (const editor of editors) {
+      expect(editor.failure.get()?.message).toContain("whole number");
+      editor.pageIndex.set(0);
+    }
+
+    await waitFor(() => {
+      expect(editors.map((editor) => editor.failure.get()?.message)).toEqual([
+        undefined,
+        "unknown variable: nowhere",
+      ]);
     });
   });
 

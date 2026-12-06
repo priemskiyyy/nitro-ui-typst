@@ -27,13 +27,19 @@ export type TypstEditorOptions = {
 export type TypstEditor = {
   /** The text, as typed. */
   text: MutableValue<string>;
-  /** How wide to draw the page, in points: the width of the view showing it. 0 typesets nothing. */
+  /**
+   * How wide to draw the page, in points: the width of the view showing it. 0 typesets nothing, and a width that isn't
+   * finite is a failure.
+   */
   width: MutableValue<number>;
-  /** Which page to draw, from 0. Past the last page, the last is drawn. */
+  /**
+   * Which page to draw, from 0. Past the last page, the last is drawn, and one that isn't a whole number from 0 is a
+   * failure.
+   */
   pageIndex: MutableValue<number>;
   /** The last page drawn, from the last text that typeset: still there while the text has errors. */
   page: ObservableValue<Page | undefined>;
-  /** What's wrong with the text as it stands, or undefined when it typesets. */
+  /** What's wrong with the text, the page or the width as they stand, or undefined when the text typesets. */
   failure: ObservableValue<TypstFailure | undefined>;
   /** How long the first typeset and the latest took. Undefined before the first. */
   timings: ObservableValue<TypesetTimings | undefined>;
@@ -61,6 +67,9 @@ export const createTypstEditor = ({
   const page = createValue<Page | undefined>(undefined);
   const failure = createValue<TypstFailure | undefined>(undefined);
   const timings = createValue<TypesetTimings | undefined>(undefined);
+  // Why Typst refused the latest page or width, if it did. It refuses before typesetting, so a typeset asked for
+  // earlier may still come back, and it mustn't clear what's wrong.
+  let refusal: TypstFailure | undefined = undefined;
 
   const apply = (typeset: Typeset) => {
     if (typeset.outcome === "SUPERSEDED") {
@@ -74,11 +83,11 @@ export const createTypstEditor = ({
     });
     if (typeset.outcome === "TYPESET") {
       page.set(typeset.page);
-      failure.set(undefined);
+      failure.set(refusal);
       return;
     }
     if (typeset.outcome === "FAILED") {
-      failure.set(typeset.failure);
+      failure.set(refusal ?? typeset.failure);
       return;
     }
     return assertUnreachable(typeset);
@@ -88,15 +97,21 @@ export const createTypstEditor = ({
     if (width.get() <= 0) {
       return;
     }
-    // The document's thread typesets in the order asked and resolves in that order, so the last result is the latest.
-    document.typeset(text.get(), pageIndex.get(), width.get()).then(
-      (native) => {
-        apply(parseTypeset(native));
-      },
-      (error: unknown) => {
-        failure.set({ message: messageOf(error) });
-      }
-    );
+    try {
+      // The document's thread typesets in the order asked and resolves in that order, so the last result is the
+      // latest. Every result takes the same two steps, so they still arrive in that order, and a report that doesn't
+      // parse, a bug in the module, shows as a failure rather than leaving the page as it was without a word.
+      document
+        .typeset(text.get(), pageIndex.get(), width.get())
+        .then(parseTypeset)
+        .then(apply, (error: unknown) => {
+          failure.set({ message: messageOf(error) });
+        });
+      refusal = undefined;
+    } catch (error) {
+      refusal = { message: messageOf(error) };
+      failure.set(refusal);
+    }
   };
 
   text.subscribe(typeset);
