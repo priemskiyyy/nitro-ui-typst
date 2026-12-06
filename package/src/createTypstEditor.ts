@@ -61,19 +61,11 @@ export const createTypstEditor = ({
   const page = createValue<Page | undefined>(undefined);
   const failure = createValue<TypstFailure | undefined>(undefined);
   const timings = createValue<TypesetTimings | undefined>(undefined);
-  // Results come back in the order they were asked for, but a later one applied is never undone by an earlier one,
-  // whatever order the native side resolves them in.
-  let requested = 0;
-  let applied = 0;
 
-  const apply = (request: number, typeset: Typeset) => {
+  const apply = (typeset: Typeset) => {
     if (typeset.outcome === "SUPERSEDED") {
       return;
     }
-    if (request < applied) {
-      return;
-    }
-    applied = request;
     const last = timings.get();
     timings.set({
       first: last === undefined ? typeset.timing : last.first,
@@ -96,11 +88,10 @@ export const createTypstEditor = ({
     if (width.get() <= 0) {
       return;
     }
-    requested += 1;
-    const request = requested;
+    // The document's thread typesets in the order asked and resolves in that order, so the last result is the latest.
     document.typeset(text.get(), pageIndex.get(), width.get()).then(
       (native) => {
-        apply(request, parseTypeset(native));
+        apply(parseTypeset(native));
       },
       (error: unknown) => {
         failure.set({ message: messageOf(error) });
