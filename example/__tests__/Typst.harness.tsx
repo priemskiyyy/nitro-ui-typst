@@ -271,6 +271,7 @@ describe("createTypstEditor", () => {
       });
     });
     expect(editor.page.get()).toBe(page);
+    expect(editor.timings.get()?.latest.renderMilliseconds).toBeUndefined();
   });
 
   it("clears what's wrong once the text typesets again", async () => {

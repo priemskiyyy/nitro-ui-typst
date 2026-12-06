@@ -49,7 +49,7 @@ const TYPESET_SCHEMA = z.discriminatedUnion("outcome", [
       failure: { message: typeset.message, line: typeset.line },
       timing: {
         compileMilliseconds: typeset.compileMilliseconds,
-        renderMilliseconds: 0,
+        renderMilliseconds: undefined,
       },
     })),
   z
