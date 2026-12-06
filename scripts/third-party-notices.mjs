@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Writes package/THIRD-PARTY-NOTICES.md: every crate the iOS and Android libraries link, with its licence and the
-// licence texts it ships, and the fonts they embed. The libraries carry their code, so the npm package has to carry their notices. Macros run
-// only while building, so `cargo tree` leaves them and the crates only they use out. Each target the package has a
-// library for is asked, as some crates are linked only for some. Run it after changing Cargo.lock or the fonts.
+// licence texts it ships, and the fonts they embed. The libraries carry their code, so the npm package has to carry
+// their notices. Macros run only while building, so `cargo tree` leaves them and the crates only they use out. Each
+// target the package has a library for is asked, as some crates are linked only for some. Run it after changing
+// Cargo.lock or the fonts.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";

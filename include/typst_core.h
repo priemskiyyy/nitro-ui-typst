@@ -70,8 +70,8 @@ size_t typst_document_page_count(const TypstDocument *_Nonnull document);
 TypstSize typst_document_page_size(const TypstDocument *_Nonnull document, size_t index);
 
 /// Renders the page at `index`, from 0, of the last good layout, `pixels_per_point` pixels to a point. A page too big
-/// to render at that scale with about 16 million pixels is rendered at the scale that fits. Past the last page, or before
-/// the first compile that works, nothing is rendered and the pixels are null.
+/// to render at that scale with about 16 million pixels is rendered at the scale that fits. Past the last page, or
+/// before the first compile that works, nothing is rendered and the pixels are null.
 TypstPixels typst_document_render(const TypstDocument *_Nonnull document, size_t index, float pixels_per_point);
 
 /// Frees pixels from typst_document_render, as it returned them. Null pixels are left alone.

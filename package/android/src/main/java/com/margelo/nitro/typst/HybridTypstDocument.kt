@@ -12,7 +12,9 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.floor
 
-/** A document typeset on a thread of its own as it's typed. NitroUI calls it on the main thread, and it resolves there. */
+/**
+ * A document typeset on a thread of its own as it's typed. NitroUI calls it on the main thread, and it resolves there.
+ */
 class HybridTypstDocument : HybridTypstDocumentSpec() {
   private val engine = TypstEngine()
   private val main = Handler(Looper.getMainLooper())

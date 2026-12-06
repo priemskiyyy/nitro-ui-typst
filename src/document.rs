@@ -27,8 +27,8 @@ static FONTS: [&[u8]; 6] = [
     include_bytes!("../fonts/LibertinusMono-Regular.otf"),
 ];
 
-/// About the most pixels a page is rendered with: 64 MB of them. A document can ask for a page metres long, and rendering it
-/// at the scale asked would take more memory than a phone has, so such a page is rendered smaller instead.
+/// About the most pixels a page is rendered with: 64 MB of them. A document can ask for a page metres long, and
+/// rendering it at the scale asked would take more memory than a phone has, so such a page is rendered smaller instead.
 const MAX_PIXELS: f64 = 16_000_000.0;
 
 /// The standard library and the fonts, parsed once for every document in the process.

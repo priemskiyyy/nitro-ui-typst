@@ -25,8 +25,8 @@ final class TypstEngine {
     guard typst_document_failure(document, &found) else {
       return nil
     }
-    let message = String(decoding: UnsafeBufferPointer(start: found.message, count: found.message_length), as: UTF8.self)
-    return (message, found.has_line ? found.line : nil)
+    let bytes = UnsafeBufferPointer(start: found.message, count: found.message_length)
+    return (String(decoding: bytes, as: UTF8.self), found.has_line ? found.line : nil)
   }
 
   /// How many pages the last good layout has: 0 before the first.
