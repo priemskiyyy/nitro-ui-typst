@@ -164,6 +164,18 @@ fn an_empty_text_typesets_one_blank_a4_page() {
 }
 
 #[test]
+fn an_empty_text_can_come_as_a_null_pointer() {
+    let document = Document::new();
+
+    // SAFETY: the document is live and only this call uses it, and with a length of 0 the text may be null, as Swift
+    // passes an empty string.
+    let has_typeset = unsafe { typst_document_compile(document.0, std::ptr::null(), 0) };
+
+    assert!(has_typeset);
+    assert_eq!(document.page_count(), 1);
+}
+
+#[test]
 fn a_document_gets_the_paper_it_asks_for() {
     let mut document = Document::new();
 
