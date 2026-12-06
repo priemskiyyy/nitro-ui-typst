@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["typst"],
+  "apple": {
+    "moduleName": "Typst"
+  },
+  "android": {
+    "namespace": ["typst"],
+    "cxxLibName": "Typst"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}
