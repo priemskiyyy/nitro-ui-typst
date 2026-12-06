@@ -45,6 +45,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: pnpm install --frozen-lockfile
       - run: scripts/build-ios.sh
+      # Building the demo compiles the module's Swift and links it with the Rust library, where a missing symbol fails
+      # the build, for any simulator, so none has to boot.
+      - name: The demo, for simulators
+        working-directory: example
+        run: pnpm exec nitro-ui ios --build-only
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
