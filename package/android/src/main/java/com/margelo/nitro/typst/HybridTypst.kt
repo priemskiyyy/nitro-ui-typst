@@ -2,9 +2,11 @@ package com.margelo.nitro.typst
 
 import android.content.ClipData
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.text.InputType
 import android.util.TypedValue
+import android.view.View
 import android.webkit.MimeTypeMap
 import android.widget.EditText
 import androidx.core.content.FileProvider
@@ -39,6 +41,26 @@ class HybridTypst : HybridTypstSpec() {
       editor.inputType = (editor.inputType or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) and CHANGES_TO_TYPING.inv()
       editor.typeface = Typeface.MONOSPACE
       editor.setTextSize(TypedValue.COMPLEX_UNIT_SP, EDITOR_FONT_SIZE)
+      // NitroUI's input is black in every appearance. It keeps its views when the activity restarts for another
+      // appearance, and moves them into the new one once its context has the new theme, so the editor takes the
+      // theme's colour each time it joins a window.
+      editor.setTextColor(themeTextColor(editor))
+      editor.addOnAttachStateChangeListener(
+        object : View.OnAttachStateChangeListener {
+          override fun onViewAttachedToWindow(view: View) = editor.setTextColor(themeTextColor(editor))
+
+          override fun onViewDetachedFromWindow(view: View) = Unit
+        }
+      )
+    }
+
+    private fun themeTextColor(view: View): ColorStateList {
+      val attributes = view.context.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary))
+      try {
+        return checkNotNull(attributes.getColorStateList(0)) { "The theme has no primary text colour." }
+      } finally {
+        attributes.recycle()
+      }
     }
 
     override fun share(path: String): Promise<Unit> {

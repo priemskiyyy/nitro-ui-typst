@@ -6,15 +6,16 @@ import BenchmarkOverlay from "components/BenchmarkOverlay";
 import Editor from "components/Editor";
 import PageArea from "components/PageArea";
 import TopBar from "components/TopBar";
-import { COLORS } from "constants/COLORS";
 import { DOCUMENT } from "constants/DOCUMENT";
 import { GUTTER } from "constants/LAYOUT";
 import { useBenchmark } from "hooks/useBenchmark";
+import { usePalette } from "hooks/usePalette";
 import { useWindowWidth } from "hooks/useWindowWidth";
 
 // The editor on the top half and the page on the bottom, both shrinking above the keyboard. Nothing here reads the
 // editor's values, so typing re-renders only the views that show what came back.
 const App: React.FunctionComponent = () => {
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const keyboardInset = useKeyboardInset();
   const pageWidth = useWindowWidth() - 2 * GUTTER;
@@ -28,7 +29,7 @@ const App: React.FunctionComponent = () => {
         paddingTop: insets.top,
         paddingBottom: insets.bottom + keyboardInset,
       }}
-      style={{ background: COLORS.DESK }}
+      style={{ background: palette.DESK }}
     >
       <TopBar
         editor={editor}

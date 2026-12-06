@@ -15,8 +15,9 @@ export declare class Typst extends HybridObject {
 
   /**
    * Makes a multiline `TextInput` fit for typing Typst: a monospaced font, and no autocorrection, capital letters,
-   * smart quotes or smart dashes, each of which would change Typst's syntax as it's typed. On iOS, dragging the text
-   * down past the top of the keyboard hides the keyboard, as in Notes.
+   * smart quotes or smart dashes, each of which would change Typst's syntax as it's typed. Its text takes the colour of
+   * the phone's light or dark appearance, on Android too, where NitroUI's input is black in both. On iOS, dragging the
+   * text down past the top of the keyboard hides the keyboard, as in Notes.
    *
    * @throws If the input isn't multiline.
    */

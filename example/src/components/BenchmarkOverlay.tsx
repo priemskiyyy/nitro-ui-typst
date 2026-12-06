@@ -3,9 +3,9 @@ import { Text, View } from "nitro-ui-renderer";
 import type { ObservableValue, TypesetTimings } from "nitro-ui-typst";
 
 import BenchmarkReportRows from "components/BenchmarkReportRows";
-import { COLORS } from "constants/COLORS";
 import { useTapGesture } from "hooks/useTapGesture";
 import type { BenchmarkState } from "types/BenchmarkState";
+import { usePalette } from "hooks/usePalette";
 
 type BenchmarkOverlayProps = {
   state: BenchmarkState;
@@ -19,6 +19,7 @@ const BenchmarkOverlay: React.FunctionComponent<BenchmarkOverlayProps> = ({
   timings,
   onDismiss,
 }) => {
+  const palette = usePalette();
   const tap = useTapGesture(onDismiss);
   if (state.status === "IDLE" || state.status === "RUNNING") {
     return null;
@@ -35,17 +36,17 @@ const BenchmarkOverlay: React.FunctionComponent<BenchmarkOverlayProps> = ({
         justifyContent: "center",
         padding: 24,
       }}
-      style={{ background: COLORS.SCRIM }}
+      style={{ background: palette.SCRIM }}
       gestureRecognizers={tap}
     >
       <View
         layout={{ padding: 20 }}
-        style={{ background: COLORS.WHITE, cornerRadius: 16 }}
+        style={{ background: palette.CARD, cornerRadius: 16 }}
       >
         {state.status === "DONE" ? (
           <BenchmarkReportRows report={state.report} timings={timings} />
         ) : (
-          <Text fontSize={15} color={COLORS.ERROR}>
+          <Text fontSize={15} color={palette.ERROR}>
             {state.message}
           </Text>
         )}

@@ -3,9 +3,9 @@ import { useState } from "react";
 import { Text, View } from "nitro-ui-renderer";
 import { Typst, type TypstEditor } from "nitro-ui-typst";
 
-import { COLORS } from "constants/COLORS";
 import { PDF_FILE_NAME } from "constants/PDF";
 import { useTapGesture } from "hooks/useTapGesture";
+import { usePalette } from "hooks/usePalette";
 
 type ExportButtonProps = {
   editor: TypstEditor;
@@ -15,6 +15,7 @@ type ExportButtonProps = {
 const ExportButton: React.FunctionComponent<ExportButtonProps> = ({
   editor,
 }) => {
+  const palette = usePalette();
   const [isExporting, setIsExporting] = useState(false);
   const tap = useTapGesture(() => {
     if (isExporting) {
@@ -35,10 +36,10 @@ const ExportButton: React.FunctionComponent<ExportButtonProps> = ({
   return (
     <View
       layout={{ height: 32, paddingHorizontal: 14, justifyContent: "center" }}
-      style={{ background: COLORS.ACCENT, cornerRadius: 16 }}
+      style={{ background: palette.ACCENT, cornerRadius: 16 }}
       gestureRecognizers={tap}
     >
-      <Text fontSize={14} fontWeight="semibold" color={COLORS.WHITE}>
+      <Text fontSize={14} fontWeight="semibold" color={palette.ON_ACCENT}>
         {isExporting ? "Exporting…" : "Export PDF"}
       </Text>
     </View>

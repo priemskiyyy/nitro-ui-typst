@@ -6,8 +6,8 @@ import {
   useTypstValue,
 } from "nitro-ui-typst";
 
-import { COLORS } from "constants/COLORS";
 import { GUTTER } from "constants/LAYOUT";
+import { usePalette } from "hooks/usePalette";
 
 type FailureBannerProps = {
   failure: ObservableValue<TypstFailure | undefined>;
@@ -18,6 +18,7 @@ type FailureBannerProps = {
 const FailureBanner: React.FunctionComponent<FailureBannerProps> = ({
   failure,
 }) => {
+  const palette = usePalette();
   const current = useTypstValue(failure);
   if (current === undefined) {
     return null;
@@ -33,9 +34,9 @@ const FailureBanner: React.FunctionComponent<FailureBannerProps> = ({
         paddingVertical: 8,
         paddingHorizontal: 12,
       }}
-      style={{ background: COLORS.ERROR_BACKGROUND, cornerRadius: 10 }}
+      style={{ background: palette.ERROR_BACKGROUND, cornerRadius: 10 }}
     >
-      <Text fontSize={14} color={COLORS.ERROR} numberOfLines={2}>
+      <Text fontSize={14} color={palette.ERROR} numberOfLines={2}>
         {current.line === undefined
           ? current.message
           : `Line ${(current.line + 1).toString()}: ${current.message}`}

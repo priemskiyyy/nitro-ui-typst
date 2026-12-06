@@ -59,6 +59,7 @@ The editor's inputs, `text`, `width` and `pageIndex`, are values to set, like Re
 - **Fonts.** Libertinus Serif, in four styles, Libertinus Math and Libertinus Mono, bundled with the library: 1.8 MB, under the OFL. Equations are set in Libertinus Math and raw text in Libertinus Mono, as Typst's own defaults aren't under the OFL. A font that isn't there falls back to Libertinus Serif.
 - **Errors.** While the text has errors, `failure` has the first one and its line, from 0, and the page and the PDF stay as the last text that typeset left them.
 - **Pages.** One page is drawn at a time, the one `pageIndex` asks for, or the last if the document has fewer. A page is drawn at the width asked for, at the screen's scale, so the image is never scaled. A page so big that it would take more than 16 million pixels, 64 MB, is drawn with fewer.
+- **The editor.** `Typst.setUpEditor` gives a multiline `TextInput` a monospaced font and turns off autocorrect, capital letters, smart quotes and smart dashes, each of which would change Typst's syntax. Its text takes the colour of the phone's light or dark appearance, which NitroUI 0.3 leaves black on Android.
 - **The PDF** is written to a `typst` folder in the app's temporary folder (the cache on Android), and `Typst.share` opens the share sheet for it. It's the last layout that typeset, written after the typesets already asked for.
 - **Android** shares the PDF through a FileProvider, and NitroUI doesn't merge a module's manifest, so the app declares it in `android/app/src/main/AndroidManifest.xml`, inside `<application>`:
 
@@ -99,6 +100,7 @@ The same Rust core, built as a static library for each ABI and linked into Nitro
 ## The demo
 
 - The editor fills the top half and the page the bottom half, both shrinking above the keyboard. The document is a page of everything Typst sets: numbered headings, justified text, the quadratic formula and a table of planets.
+- It follows the phone's light or dark appearance: the desk, the editor and the chips go dark, and the page stays white paper, as it prints.
 - While the text has errors, a banner over the page says what's wrong and on which line, and the page stays as it was.
 - A document with more than one page gets a switcher over the page.
 - The chip in the top bar shows how long the last typeset took: Typst's compile, then drawing the page. Tapping it runs the benchmark below, and **Export PDF** writes the PDF and opens the share sheet.

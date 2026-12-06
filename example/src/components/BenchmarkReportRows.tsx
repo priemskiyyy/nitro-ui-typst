@@ -6,10 +6,10 @@ import {
   useTypstValue,
 } from "nitro-ui-typst";
 
-import { COLORS } from "constants/COLORS";
 import type { BenchmarkReport } from "types/BenchmarkReport";
 import type { Summary } from "types/Summary";
 import { formatMilliseconds } from "utils/formatMilliseconds";
+import { usePalette } from "hooks/usePalette";
 
 type BenchmarkReportRowsProps = {
   report: BenchmarkReport;
@@ -23,6 +23,7 @@ const formatSummary = ({ median, p95 }: Summary) =>
 const BenchmarkReportRows: React.FunctionComponent<
   BenchmarkReportRowsProps
 > = ({ report, timings }) => {
+  const palette = usePalette();
   const editorTimings = useTypstValue(timings);
   const rows = [
     {
@@ -48,7 +49,7 @@ const BenchmarkReportRows: React.FunctionComponent<
 
   return (
     <View layout={{ gap: 10 }}>
-      <Text fontSize={18} fontWeight="bold" color={COLORS.INK}>
+      <Text fontSize={18} fontWeight="bold" color={palette.INK}>
         {`Benchmark: ${report.keystrokes.toString()} keystrokes`}
       </Text>
       {rows.map(({ label, value }) => (
@@ -60,10 +61,10 @@ const BenchmarkReportRows: React.FunctionComponent<
             gap: 12,
           }}
         >
-          <Text fontSize={14} color={COLORS.INK_SOFT}>
+          <Text fontSize={14} color={palette.INK_SOFT}>
             {label}
           </Text>
-          <Text fontSize={14} fontWeight="semibold" color={COLORS.INK}>
+          <Text fontSize={14} fontWeight="semibold" color={palette.INK}>
             {value}
           </Text>
         </View>

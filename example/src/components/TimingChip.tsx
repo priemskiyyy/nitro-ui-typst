@@ -6,9 +6,9 @@ import {
   useTypstValue,
 } from "nitro-ui-typst";
 
-import { COLORS } from "constants/COLORS";
 import { useTapGesture } from "hooks/useTapGesture";
 import { formatMilliseconds } from "utils/formatMilliseconds";
+import { usePalette } from "hooks/usePalette";
 
 type TimingChipProps = {
   timings: ObservableValue<TypesetTimings | undefined>;
@@ -40,16 +40,17 @@ const TimingChip: React.FunctionComponent<TimingChipProps> = ({
   isBenchmarking,
   onPress,
 }) => {
+  const palette = usePalette();
   const current = useTypstValue(timings);
   const tap = useTapGesture(onPress);
 
   return (
     <View
       layout={{ height: 32, paddingHorizontal: 12, justifyContent: "center" }}
-      style={{ background: COLORS.CHIP, cornerRadius: 16 }}
+      style={{ background: palette.CHIP, cornerRadius: 16 }}
       gestureRecognizers={tap}
     >
-      <Text fontSize={13} fontWeight="medium" color={COLORS.INK_SOFT}>
+      <Text fontSize={13} fontWeight="medium" color={palette.INK_SOFT}>
         {labelOf(current, isBenchmarking)}
       </Text>
     </View>

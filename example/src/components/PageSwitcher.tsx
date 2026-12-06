@@ -7,9 +7,9 @@ import {
   useTypstValue,
 } from "nitro-ui-typst";
 
-import { COLORS } from "constants/COLORS";
 import { GUTTER } from "constants/LAYOUT";
 import { useTapGesture } from "hooks/useTapGesture";
+import { usePalette } from "hooks/usePalette";
 
 type PageSwitcherProps = {
   page: ObservableValue<Page | undefined>;
@@ -21,6 +21,7 @@ const PageSwitcher: React.FunctionComponent<PageSwitcherProps> = ({
   page,
   pageIndex,
 }) => {
+  const palette = usePalette();
   const current = useTypstValue(page);
   const previous = useTapGesture(() => {
     if (current === undefined) {
@@ -48,7 +49,7 @@ const PageSwitcher: React.FunctionComponent<PageSwitcherProps> = ({
         alignItems: "center",
         height: 36,
       }}
-      style={{ background: COLORS.CHIP, cornerRadius: 18 }}
+      style={{ background: palette.CHIP, cornerRadius: 18 }}
     >
       <View
         layout={{
@@ -59,11 +60,11 @@ const PageSwitcher: React.FunctionComponent<PageSwitcherProps> = ({
         }}
         gestureRecognizers={previous}
       >
-        <Text fontSize={20} color={COLORS.INK}>
+        <Text fontSize={20} color={palette.INK}>
           ‹
         </Text>
       </View>
-      <Text fontSize={14} fontWeight="semibold" color={COLORS.INK}>
+      <Text fontSize={14} fontWeight="semibold" color={palette.INK}>
         {`${(current.index + 1).toString()} / ${current.count.toString()}`}
       </Text>
       <View
@@ -75,7 +76,7 @@ const PageSwitcher: React.FunctionComponent<PageSwitcherProps> = ({
         }}
         gestureRecognizers={next}
       >
-        <Text fontSize={20} color={COLORS.INK}>
+        <Text fontSize={20} color={palette.INK}>
           ›
         </Text>
       </View>
