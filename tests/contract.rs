@@ -299,6 +299,32 @@ fn a_page_metres_across_renders_with_about_sixteen_million_pixels_at_most() {
 }
 
 #[test]
+fn a_page_with_no_width_or_no_height_renders_within_the_limit_at_any_scale() {
+    // An empty page with no margins has no height, and one as wide as content with no width has no width. Swift and
+    // Kotlin fit a page to the view's width, so for a page with no width they ask for an endless scale.
+    for (text, size) in [
+        ("#set page(width: 10pt, height: auto, margin: 0pt)", (10.0, 0.0)),
+        (
+            "#set page(width: auto, height: auto, margin: 0pt)\n#v(10pt)",
+            (0.0, 10.0),
+        ),
+    ] {
+        let mut document = Document::new();
+        assert!(document.compile(text));
+        assert_eq!(document.page_size(0), size);
+
+        let pixels = document.render(0, f32::INFINITY);
+
+        assert!(!pixels.is_empty(), "{text}");
+        let (width, height) = pixels.size();
+        assert!(
+            u64::from(width) * u64::from(height) <= 16_010_000,
+            "{text}: {width} by {height}"
+        );
+    }
+}
+
+#[test]
 fn nothing_renders_past_the_last_page() {
     let mut document = Document::new();
     assert!(document.compile("Hello"));

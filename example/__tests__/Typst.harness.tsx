@@ -36,6 +36,11 @@ const EMOJI_TEXT = '😀 ünïcödé\n\n#panic("Typst 😀")';
 
 const WIDTH = 200;
 
+/** An empty page with no margins, which has no height, and a page as wide as content with no width, which has no width. */
+const NO_HEIGHT_TEXT = "#set page(width: 10pt, height: auto, margin: 0pt)";
+const NO_WIDTH_TEXT =
+  "#set page(width: auto, height: auto, margin: 0pt)\n#v(10pt)";
+
 /**
  * Enough pages that Typst takes far longer than the pause the supersede test gives it to start: about 130 ms, on a
  * simulator on an M5.
@@ -335,6 +340,21 @@ describe("createTypstEditor", () => {
     await waitFor(() => {
       expect(editor.page.get()).toMatchObject({ index: 1, count: 2 });
     });
+  });
+
+  it("shows a page with no height or no width, as Typst lays it out", async () => {
+    const editor = createTypstEditor({ text: NO_HEIGHT_TEXT, width: WIDTH });
+
+    await waitFor(() => {
+      expect(editor.page.get()).toMatchObject({ width: 10, height: 0 });
+    });
+
+    editor.text.set(NO_WIDTH_TEXT);
+
+    await waitFor(() => {
+      expect(editor.page.get()).toMatchObject({ width: 0, height: 10 });
+    });
+    expect(editor.failure.get()).toBeUndefined();
   });
 
   it("tells a listener once per change, not for a value it has, and not after it unsubscribes", () => {

@@ -142,7 +142,9 @@ impl Document {
     pub fn render(&self, index: usize, pixels_per_point: f32) -> Option<Pixmap> {
         let page = self.layout.as_ref()?.pages().get(index)?;
         let size = page.frame.size();
-        let area = size.x.to_pt() * size.y.to_pt();
+        // A side with no length counts as a point long, as it still renders a pixel across, so even a page with no
+        // width or no height gets a scale that fits.
+        let area = size.x.to_pt().max(1.0) * size.y.to_pt().max(1.0);
         let largest = (MAX_PIXELS / area).sqrt();
         let options = RenderOptions {
             pixel_per_pt: f64::from(pixels_per_point).min(largest).into(),

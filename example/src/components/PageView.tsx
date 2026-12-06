@@ -42,7 +42,10 @@ const PageView: React.FunctionComponent<PageViewProps> = ({ page, width }) => {
               image={current.image}
               layout={{
                 width,
-                height: (width * current.height) / current.width,
+                height:
+                  current.width > 0
+                    ? (width * current.height) / current.width
+                    : 0,
               }}
             />
           </View>

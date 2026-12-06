@@ -18,8 +18,8 @@ const TYPESET_SCHEMA = z.discriminatedUnion("outcome", [
       image: IMAGE_SCHEMA,
       pageIndex: z.int().nonnegative(),
       pageCount: z.int().positive(),
-      pageWidth: z.number().positive(),
-      pageHeight: z.number().positive(),
+      pageWidth: z.number().nonnegative(),
+      pageHeight: z.number().nonnegative(),
       compileMilliseconds: MILLISECONDS_SCHEMA,
       renderMilliseconds: MILLISECONDS_SCHEMA,
     })

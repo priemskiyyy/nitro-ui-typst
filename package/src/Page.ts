@@ -8,7 +8,10 @@ export type Page = {
   index: number;
   /** How many pages the document has. */
   count: number;
-  /** The page's own size, in points. Show the image `width` wide and `width * height / this width` high. */
+  /**
+   * The page's own size, in points. Show the image `width` wide and `width * height / this width` high. An empty page
+   * with no margins is 0 high, and one as wide as content with no width is 0 wide, with nothing to show.
+   */
   width: number;
   height: number;
 };
