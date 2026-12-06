@@ -1,0 +1,39 @@
+[package]
+name = "typst_core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+description = "Typst typesetting a document as it's typed, behind a C ABI, for NitroUI"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+tiny-skia = "=0.12.0"
+typst = "=0.15.1"
+typst-layout = "=0.15.1"
+typst-pdf = "=0.15.1"
+typst-render = "=0.15.1"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+
+# Typst's crates are built for tests without debug information, which would otherwise take most of a test build's
+# 4 GB.
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+# Built for size: Typst is 4 MB less code this way, and on the simulator it typesets and renders no slower.
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+debug = false
+# Panics unwind, rather than abort, so a bug in Typst becomes an error on the page instead of losing what was typed.
