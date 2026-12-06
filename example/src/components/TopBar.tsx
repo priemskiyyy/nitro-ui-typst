@@ -1,0 +1,47 @@
+import type React from "react";
+import { Text, View } from "nitro-ui-renderer";
+import type { TypstEditor } from "nitro-ui-typst";
+
+import ExportButton from "components/ExportButton";
+import TimingChip from "components/TimingChip";
+import { COLORS } from "constants/COLORS";
+import { GUTTER } from "constants/LAYOUT";
+
+type TopBarProps = {
+  editor: TypstEditor;
+  isBenchmarking: boolean;
+  onBenchmarkPress: () => void;
+};
+
+const TopBar: React.FunctionComponent<TopBarProps> = ({
+  editor,
+  isBenchmarking,
+  onBenchmarkPress,
+}) => (
+  <View
+    layout={{
+      height: 52,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      paddingHorizontal: GUTTER,
+    }}
+  >
+    <Text
+      layout={{ flex: 1 }}
+      fontSize={20}
+      fontWeight="bold"
+      color={COLORS.INK}
+    >
+      Typst
+    </Text>
+    <TimingChip
+      timings={editor.timings}
+      isBenchmarking={isBenchmarking}
+      onPress={onBenchmarkPress}
+    />
+    <ExportButton editor={editor} />
+  </View>
+);
+
+export default TopBar;
