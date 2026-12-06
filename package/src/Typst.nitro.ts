@@ -15,7 +15,8 @@ export declare class Typst extends HybridObject {
 
   /**
    * Makes a multiline `TextInput` fit for typing Typst: a monospaced font, and no autocorrection, capital letters,
-   * smart quotes or smart dashes, each of which would change Typst's syntax as it's typed.
+   * smart quotes or smart dashes, each of which would change Typst's syntax as it's typed. On iOS, dragging the text
+   * down past the top of the keyboard hides the keyboard, as in Notes.
    *
    * @throws If the input isn't multiline.
    */
@@ -23,7 +24,7 @@ export declare class Typst extends HybridObject {
 
   /**
    * Opens the share sheet for the file at `path`, such as a PDF `TypstDocument.exportPdf` wrote, so it can be sent,
-   * saved or printed. Resolves once the sheet is up.
+   * saved or printed. Resolves once the sheet is up on iOS, and once the system's chooser is asked for on Android.
    *
    * On Android, another app reads the file through the app's FileProvider, with the authority `<applicationId>.typst`,
    * which shares the `typst` folder of the cache that `exportPdf` writes to. NitroUI doesn't merge a module's manifest,

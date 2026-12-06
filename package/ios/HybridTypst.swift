@@ -28,6 +28,8 @@ final class HybridTypst: HybridTypstSpec {
       editor.inlinePredictionType = .no
     }
     editor.font = .monospacedSystemFont(ofSize: editorFontSize, weight: .regular)
+    // Dragging the text down past the top of the keyboard pulls the keyboard away, as in Notes.
+    editor.keyboardDismissMode = .interactive
   }
 
   static func share(path: String) throws -> any Promise<Void> {

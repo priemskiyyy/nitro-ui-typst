@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.Intent
 import android.graphics.Typeface
 import android.text.InputType
+import android.util.TypedValue
 import android.webkit.MimeTypeMap
 import android.widget.EditText
 import androidx.core.content.FileProvider
@@ -16,6 +17,16 @@ import java.io.File
 /** Typst documents, and what an app needs around them. NitroUI calls it on the main thread, where views live. */
 class HybridTypst : HybridTypstSpec() {
   companion object : HybridTypstSpec.Companion {
+    /** The size of the editor's monospaced text, as on iOS: small enough that a line of markup fits on a phone. */
+    private const val EDITOR_FONT_SIZE = 15f
+
+    /** What a keyboard would do to the text as it's typed, each of which would change Typst's syntax. */
+    private const val CHANGES_TO_TYPING =
+      InputType.TYPE_TEXT_FLAG_AUTO_CORRECT or
+        InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+        InputType.TYPE_TEXT_FLAG_CAP_WORDS or
+        InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+
     override fun createDocument(): HybridTypstDocumentSpec {
       checkMainThread()
       return HybridTypstDocument()
@@ -25,8 +36,9 @@ class HybridTypst : HybridTypstSpec() {
       checkMainThread()
       val editor = (input as NativeView).nativeState.view
       require(input.multiline && editor is EditText) { "Only a multiline TextInput can be set up for typing Typst." }
-      editor.inputType = editor.inputType or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+      editor.inputType = (editor.inputType or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) and CHANGES_TO_TYPING.inv()
       editor.typeface = Typeface.MONOSPACE
+      editor.setTextSize(TypedValue.COMPLEX_UNIT_SP, EDITOR_FONT_SIZE)
     }
 
     override fun share(path: String): Promise<Unit> {
