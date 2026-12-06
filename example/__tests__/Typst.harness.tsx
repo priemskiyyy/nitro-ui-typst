@@ -28,6 +28,12 @@ const A5_TEXT = '#set page(paper: "a5")\n= Hello\n\nSome text.';
 
 const BROKEN_TEXT = "= A title\n\nSome text, then #nowhere.";
 
+/**
+ * An emoji, outside the Basic Multilingual Plane, which JNI's own strings would mangle, before an error that repeats
+ * it, so it has to cross to Typst and back intact.
+ */
+const EMOJI_TEXT = '😀 ünïcödé\n\n#panic("Typst 😀")';
+
 const WIDTH = 200;
 
 /**
@@ -154,6 +160,18 @@ describe("TypstDocument", () => {
       line: 2,
     });
     expect(typeset.image).toBeUndefined();
+  });
+
+  it("keeps every character of the text and of its error, emoji included", async () => {
+    const document = Typst.createDocument();
+
+    const typeset = await document.typeset(EMOJI_TEXT, 0, WIDTH);
+
+    expect(typeset).toMatchObject({
+      outcome: "FAILED",
+      message: "panicked with: Typst 😀",
+      line: 2,
+    });
   });
 
   it("drops a typeset still waiting when a newer one comes", async () => {
