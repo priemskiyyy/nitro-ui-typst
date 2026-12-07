@@ -6,14 +6,18 @@ import type { View as NativeView } from "nitro-ui-renderer/hybrids";
 export const useTapGesture = (
   onTap: (view: NativeView) => void
 ): TapGestureRecognizer[] => {
-  // One recognizer for the component's life, so the view keeps the same one from render to render.
-  const [recognizer] = useState(() => new TapGestureRecognizer());
+  // One recognizer, in one array, for the component's life: NitroUI attaches the recognizers again for a new array,
+  // which would drop a tap in progress each time the view re-renders, as the page view does for each new page.
+  const [tap] = useState(() => {
+    const recognizer = new TapGestureRecognizer();
+    return { recognizer, recognizers: [recognizer] };
+  });
 
   useEffect(() => {
-    recognizer.onTap = (_recognizer, view) => {
+    tap.recognizer.onTap = (_recognizer, view) => {
       onTap(view);
     };
   });
 
-  return [recognizer];
+  return tap.recognizers;
 };
