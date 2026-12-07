@@ -49,6 +49,9 @@ const failure = useTypstValue(editor.failure, (next) =>
 );
 editor.pageIndex.set(1); // draws the second page
 
+// A key above the keyboard, for a character it keeps a layer away: typed at the input's cursor, like a keystroke.
+Typst.insertText(input, "$");
+
 const pdf = await editor.exportPdf("Notes.pdf");
 await Typst.share(pdf.path);
 ```
@@ -59,7 +62,7 @@ The editor's inputs, `text`, `width` and `pageIndex`, are values to set, like Re
 - **Fonts.** Libertinus Serif, in four styles, Libertinus Math and Libertinus Mono, bundled with the library: 1.8 MB, under the OFL. Equations are set in Libertinus Math and raw text in Libertinus Mono, as Typst's own defaults aren't under the OFL. A font that isn't there falls back to Libertinus Serif.
 - **Errors.** While the text has errors, `failure` has the first one and its line, from 0, and the page and the PDF stay as the last text that typeset left them. `failure` also says when `pageIndex` isn't a whole number from 0, or `width` isn't finite, until one that is comes.
 - **Pages.** One page is drawn at a time, the one `pageIndex` asks for, or the last if the document has fewer. A page is drawn at the width asked for, at the screen's scale, so the image is never scaled. A page so big that it would take more than 16 million pixels, 64 MB, is drawn with fewer.
-- **The editor.** `Typst.setUpEditor` gives a multiline `TextInput` a monospaced font and turns off autocorrect, capital letters, smart quotes and smart dashes, each of which would change Typst's syntax. Its text takes the colour of the phone's light or dark appearance, which NitroUI 0.3 leaves black on Android.
+- **The editor.** `Typst.setUpEditor` gives a multiline `TextInput` a monospaced font and turns off autocorrect, capital letters, smart quotes and smart dashes, each of which would change Typst's syntax. Its text takes the colour of the phone's light or dark appearance, which NitroUI 0.3 leaves black on Android. `Typst.insertText` types into it as the keyboard would, at the cursor and in place of what's selected, so `onTextChanged` reports it like a keystroke: it's what a bar of Typst's symbols needs, as NitroUI's input can set its text but not where its cursor goes.
 - **The PDF** is written to a `typst` folder in the app's temporary folder (the cache on Android), and `Typst.share` opens the share sheet for it. It's the last layout that typeset, written after the typesets already asked for.
 - **Android** shares the PDF through a FileProvider, and NitroUI doesn't merge a module's manifest, so the app declares it in `android/app/src/main/AndroidManifest.xml`, inside `<application>`:
 
@@ -101,6 +104,7 @@ The same Rust core, built as a static library for each ABI and linked into Nitro
 
 - The editor fills the top half and the page the bottom half, both shrinking above the keyboard.
 - Four samples are a tap away: a paper, with numbered headings, justified text, the quadratic formula and a table of planets; maths, from Euler's identity to Maxwell's equations; a bar chart of coffees, drawn from a list of numbers; and an invoice that adds itself up. Change a number in the chart or the invoice and the page follows, as Typst is a programming language too. Each sample keeps what's typed in it while another is shown.
+- While the keyboard is up, a bar above it has the characters Typst's markup leans on most, `# $ _ ^ * = ( ) [ ] /`, which a phone's keyboard keeps a layer or two away. Each types where the cursor is.
 - The pages' colours are flat: Typst takes about ten times as long to draw a gradient, and a page is drawn after every keystroke.
 - A tap on the page hides the keyboard, so the page gets its room back. On iOS, so does dragging the editor's text down into the keyboard.
 - It follows the phone's light or dark appearance: the desk, the editor and the chips go dark, and the page stays white paper, as it prints.
