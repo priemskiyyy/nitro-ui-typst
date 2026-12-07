@@ -83,7 +83,7 @@ The editor's inputs, `text`, `width` and `pageIndex`, are values to set, like Re
 ## How it works
 
 - **A thread for each document.** Typst never runs on the main thread or JavaScript's. Each document has a thread of its own with an 8 MB stack, as Typst's command line gets on a desktop, since Typst recurses deeply through nested markup. Typesets and exports run on it one at a time, in the order they're asked for, and resolve on the main thread.
-- **Dropping instead of debouncing.** Each keystroke asks for a typeset at once. A typeset still waiting when a newer one comes is dropped and resolves as `SUPERSEDED`, so typing faster than Typst never builds a queue, and a pause in typing is never added on top of Typst's own time, as a timer's debounce would. Even on a Galaxy A14, a low-end phone, a keystroke takes about 17 ms, so most never wait at all.
+- **Dropping instead of debouncing.** Each keystroke asks for a typeset at once. A typeset still waiting when a newer one comes is dropped and resolves as `SUPERSEDED`, so typing faster than Typst never builds a queue, and a pause in typing is never added on top of Typst's own time, as a timer's debounce would. A keystroke takes about 1 ms on an iPhone 17 and 17 ms on a Galaxy A14, a low-end phone, so most never wait at all.
 - **Incremental compiles.** The document keeps one Typst `Source`. Each typeset replaces its text, Typst parses again only the part that changed, and its memoization reuses the layout of everything an edit didn't touch. Its cache keeps what the last ten compiles used, as Typst's own watcher does, so it stops growing while someone types.
 - **Drawing the page.** Typst draws a page with tiny-skia into premultiplied RGBA. On iOS that memory becomes a `CGImage` without a copy, and is freed when the image goes. A bitmap on Android can't draw from memory it doesn't own, so the pixels are copied into one once, then freed. Either way the page reaches NitroUI's `Image` as an image object, never as a file or a URL, which `ImageLoader` would need.
 - **Panics.** Typst panics only on its own bugs, and someone typing shouldn't lose their text to one, so a panic becomes an error on the page instead.
@@ -115,16 +115,16 @@ The same Rust core, built as a static library for each ABI and linked into Nitro
 
 ## Numbers
 
-Measured in Release builds, with nothing else building or running: the Galaxy A14 on 2026-12-07, the iPhone 17 still to come. Tapping the timing chip runs the benchmark: the paper sample typeset once in a new document, then 73 keystrokes typed into it, each typeset and drawn before the next, then 10 PDF exports. Three runs, each from a fresh launch, agreed to within 0.1 ms; the first compile at launch is the median of ten cold launches.
+Measured in Release builds on 2026-12-07, with nothing else building or running. Tapping the timing chip runs the benchmark: the paper sample typeset once in a new document, then 73 keystrokes typed into it, each typeset and drawn before the next, then 10 PDF exports. On the Galaxy, three runs from fresh launches agreed to within 0.1 ms, and the first compile at launch is the median of ten cold launches. On the iPhone, five runs from fresh launches gave the same medians, and the first compile at launch is the median of those five; a timer started each 3 seconds after launch, in a build that differed only in that, as nothing on the Mac can tap an iPhone.
 
-|                                                           | iPhone 17 |  Galaxy A14 |
-| --------------------------------------------------------- | --------: | ----------: |
-| First compile, at launch                                  |       TBD |       28 ms |
-| A keystroke: compile + draw, median                       |       TBD | 4.2 + 11 ms |
-| A keystroke, until the page is back in JavaScript, median |       TBD |       17 ms |
-| PDF export, median                                        |       TBD |      2.7 ms |
+|                                                           |    iPhone 17 |  Galaxy A14 |
+| --------------------------------------------------------- | -----------: | ----------: |
+| First compile, at launch                                  |       7.9 ms |       28 ms |
+| A keystroke: compile + draw, median                       | 0.3 + 0.8 ms | 4.2 + 11 ms |
+| A keystroke, until the page is back in JavaScript, median |       1.1 ms |       17 ms |
+| PDF export, median                                        |       0.3 ms |      2.7 ms |
 
-On the Galaxy, drawing takes most of a keystroke: the page is 1,080 pixels wide, at the screen's density, and tiny-skia draws it on the CPU. The first launch after installing took 55 ms to compile, with nothing in the file cache yet, and the first PDF export after a launch takes about 7 ms.
+On both phones drawing takes most of a keystroke, about 2.6 times Typst's compile: the page is drawn at the screen's density, 1,080 pixels wide on the Galaxy, and tiny-skia draws it on the CPU. The iPhone is about 14 times faster at both. On the Galaxy the first launch after installing took 55 ms to compile, with nothing in the file cache yet. The first PDF export after a launch takes about 7 ms on the Galaxy and 1.7 ms on the iPhone.
 
 ### Size
 
