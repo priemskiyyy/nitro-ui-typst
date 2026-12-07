@@ -63,6 +63,23 @@ class HybridTypst : HybridTypstSpec() {
       }
     }
 
+    override fun insertText(input: HybridTextInputSpec, text: String) {
+      checkMainThread()
+      val editor = (input as NativeView).nativeState.view
+      require(editor is EditText) { "Only a TextInput can be typed into." }
+      // Edited in place, as the keyboard edits it, so NitroUI hears of it as it does of a keystroke, and the cursor
+      // moves past what's typed.
+      val typed = editor.text
+      val start = editor.selectionStart
+      val end = editor.selectionEnd
+      // An input that isn't being typed in shows no cursor to type at, so the text goes at the end.
+      if (!editor.hasFocus() || start < 0 || end < 0) {
+        typed.append(text)
+        return
+      }
+      typed.replace(minOf(start, end), maxOf(start, end), text)
+    }
+
     override fun share(path: String): Promise<Unit> {
       checkMainThread()
       val file = File(path)

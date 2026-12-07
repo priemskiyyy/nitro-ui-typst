@@ -32,6 +32,19 @@ final class HybridTypst: HybridTypstSpec {
     editor.keyboardDismissMode = .interactive
   }
 
+  static func insertText(input: any HybridTextInputSpec, text: String) throws {
+    dispatchPrecondition(condition: .onQueue(.main))
+    guard let editor = input.view as? UIResponder & UITextInput else {
+      throw RuntimeError("Only a TextInput can be typed into.")
+    }
+    // An input that isn't being typed in shows no cursor to type at, so the text goes at the end.
+    if !editor.isFirstResponder {
+      editor.selectedTextRange = editor.textRange(from: editor.endOfDocument, to: editor.endOfDocument)
+    }
+    // The keyboard's own way in, so NitroUI hears of it as it does of a keystroke.
+    editor.insertText(text)
+  }
+
   static func share(path: String) throws -> any Promise<Void> {
     dispatchPrecondition(condition: .onQueue(.main))
     guard FileManager.default.fileExists(atPath: path) else {

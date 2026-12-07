@@ -8,7 +8,7 @@ import {
   spyOn,
   waitFor,
 } from "nitro-ui-harness";
-import { Application } from "nitro-ui-renderer";
+import { Application, TextInput, type TextInputRef } from "nitro-ui-renderer";
 import type { Image } from "nitro-ui-renderer/hybrids";
 import {
   createTypstEditor,
@@ -86,6 +86,14 @@ const pause = (milliseconds: number) =>
   new Promise<void>((resolve) => {
     setTimeout(resolve, milliseconds);
   });
+
+/** The input a ref was given once it rendered. */
+const typed = (input: TextInputRef | null) => {
+  if (input === null) {
+    throw new Error("The TextInput didn't render.");
+  }
+  return input;
+};
 
 const typesetImage = (typeset: NativeTypeset) => {
   if (typeset.image === undefined) {
@@ -259,6 +267,49 @@ describe("Typst", () => {
     expect(() => {
       Typst.setUpEditor(Application.createTextInput(false));
     }).toThrow("multiline");
+  });
+
+  it("types text at the end of an input that isn't being typed in, as a keystroke", async () => {
+    const input = Application.createTextInput(true);
+    input.setText("Hello");
+    const changes: string[] = [];
+    input.addOnTextChangedListener((change) => {
+      changes.push(change.text);
+    });
+
+    Typst.insertText(input, ", ");
+    Typst.insertText(input, "world 😀");
+
+    expect(input.text).toBe("Hello, world 😀");
+    await waitFor(() => {
+      expect(changes.at(-1)).toBe("Hello, world 😀");
+    });
+  });
+
+  it("types text where the cursor is, and leaves the cursor after it", async () => {
+    let input: TextInputRef | null = null;
+    await render(
+      <TextInput
+        ref={(created) => {
+          input = created;
+        }}
+        multiline
+        defaultValue="Hello"
+      />
+    );
+    const focused = typed(input);
+    expect(focused.focus()).toBe(true);
+    // Where focusing puts the cursor is each platform's own choice.
+    const cursor = focused.selectedTextRange?.start;
+    expect(cursor).toBeDefined();
+
+    Typst.insertText(focused, "a");
+    Typst.insertText(focused, "b");
+    focused.blur();
+
+    const before = "Hello".slice(0, cursor);
+    const after = "Hello".slice(cursor);
+    expect(focused.text).toBe(`${before}ab${after}`);
   });
 
   it("refuses to share a file that isn't there", () => {

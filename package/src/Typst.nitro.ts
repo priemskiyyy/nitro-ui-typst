@@ -24,6 +24,13 @@ export declare class Typst extends HybridObject {
   static setUpEditor(input: TextInput): void;
 
   /**
+   * Types `text` into a TextInput as the keyboard would: at the cursor, in place of what's selected, leaving the cursor
+   * after it, or at the end of an input that isn't being typed in. `onTextChanged` reports it like a keystroke, so it
+   * suits a bar of the characters Typst uses most, which a phone's keyboard keeps a layer or two away: `$`, `#`, `_`.
+   */
+  static insertText(input: TextInput, text: string): void;
+
+  /**
    * Opens the share sheet for the file at `path`, such as a PDF `TypstDocument.exportPdf` wrote, so it can be sent,
    * saved or printed. Resolves once the sheet is up on iOS, and once the system's chooser is asked for on Android.
    *
