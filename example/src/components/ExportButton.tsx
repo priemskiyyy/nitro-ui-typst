@@ -6,30 +6,35 @@ import { Typst, type TypstEditor } from "nitro-ui-typst";
 import { PDF_FILE_NAME } from "constants/PDF";
 import { usePalette } from "hooks/usePalette";
 import { useTapGesture } from "hooks/useTapGesture";
+import type { ExportStatus } from "types/ExportStatus";
 
 type ExportButtonProps = {
   editor: TypstEditor;
 };
 
-// Writes the last text that typeset as a PDF, and opens the share sheet with it.
+// Writes the last text that typeset as a PDF, and opens the share sheet with it. It says it's exporting only while the
+// PDF is written, which takes milliseconds, not while the share sheet is open.
 const ExportButton: React.FunctionComponent<ExportButtonProps> = ({
   editor,
 }) => {
   const palette = usePalette();
-  const [isExporting, setIsExporting] = useState(false);
+  const [status, setStatus] = useState<ExportStatus>("IDLE");
   const tap = useTapGesture(() => {
-    if (isExporting) {
+    if (status !== "IDLE") {
       return;
     }
-    setIsExporting(true);
+    setStatus("EXPORTING");
     editor
       .exportPdf(PDF_FILE_NAME)
-      .then((file) => Typst.share(file.path))
+      .then((file) => {
+        setStatus("SHARING");
+        return Typst.share(file.path);
+      })
       .catch((error: unknown) => {
         console.error(error);
       })
       .finally(() => {
-        setIsExporting(false);
+        setStatus("IDLE");
       });
   });
 
@@ -40,7 +45,7 @@ const ExportButton: React.FunctionComponent<ExportButtonProps> = ({
       gestureRecognizers={tap}
     >
       <Text fontSize={14} fontWeight="semibold" color={palette.ON_ACCENT}>
-        {isExporting ? "Exporting…" : "Export PDF"}
+        {status === "EXPORTING" ? "Exporting…" : "Export PDF"}
       </Text>
     </View>
   );
