@@ -5,7 +5,7 @@ Type [Typst](https://typst.app) in a [NitroUI](https://nitro-ui.com) app and the
 > [!WARNING]
 > An experiment, not meant for apps in production. It's for NitroUI 0.3 on iOS and Android, and NitroUI itself is in alpha.
 
-<img alt="The demo app on an iPhone simulator and an Android emulator: a Typst editor on the top half of each screen, and the page typeset from it on the bottom half, with a numbered heading, justified text, the quadratic formula and a table of planets." src="https://raw.githubusercontent.com/priemskiyyy/nitro-ui-typst/main/docs/typst.png">
+<img alt="The demo app on an iPhone simulator and an Android emulator: a Typst editor on the top half of each screen, and the page typeset from it on the bottom half. On the iPhone, a paper with a title banner, justified text, the quadratic formula and a table of planets; on Android, a bar chart drawn from a list of numbers in the editor." src="https://raw.githubusercontent.com/priemskiyyy/nitro-ui-typst/main/docs/typst.png">
 
 ## Using it
 

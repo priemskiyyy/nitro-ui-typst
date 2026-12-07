@@ -5,7 +5,7 @@ Type [Typst](https://typst.app) on a phone and the page typesets below as you ty
 > [!WARNING]
 > An experiment, not meant for apps in production. It's for NitroUI 0.3 on iOS and Android, and NitroUI itself is in alpha.
 
-<img alt="The demo app on an iPhone simulator and an Android emulator. The top half of each screen is a monospaced editor with Typst markup: page settings, a heading, a paragraph and an equation. The bottom half is the page typeset from it on white paper: a numbered heading, justified text, the quadratic formula set in Libertinus Math, and a table of planets. A chip in the top bar reads how long the first typeset took, 6.7 ms + 2.2 ms on the simulator and 74 ms + 23 ms on the emulator, beside an Export PDF button." src="docs/typst.png">
+<img alt="The demo app on an iPhone simulator and an Android emulator. Under a top bar with a timing chip and an Export PDF button, chips pick a sample: Paper, Maths, Chart or Invoice. The top half of each screen is a monospaced editor with Typst markup, and the bottom half the page typeset from it on white paper. On the iPhone, the paper: a teal title banner, justified text, numbered teal headings, the quadratic formula set in Libertinus Math, and a table of planets with a teal header. On Android, the chart: a bar chart of coffees for each day of the week, drawn from a list of numbers at the top of the editor, the busiest day darker than the rest. The chips read 3.1 ms + 1.8 ms for the iPhone's first typeset and 1.0 ms + 1.8 ms for the chart." src="docs/typst.png">
 
 ## Using it
 
@@ -99,7 +99,9 @@ The same Rust core, built as a static library for each ABI and linked into Nitro
 
 ## The demo
 
-- The editor fills the top half and the page the bottom half, both shrinking above the keyboard. The document is a page of everything Typst sets: numbered headings, justified text, the quadratic formula and a table of planets.
+- The editor fills the top half and the page the bottom half, both shrinking above the keyboard.
+- Four samples are a tap away: a paper, with numbered headings, justified text, the quadratic formula and a table of planets; maths, from Euler's identity to Maxwell's equations; a bar chart of coffees, drawn from a list of numbers; and an invoice that adds itself up. Change a number in the chart or the invoice and the page follows, as Typst is a programming language too. Each sample keeps what's typed in it while another is shown.
+- The pages' colours are flat: Typst takes about ten times as long to draw a gradient, and a page is drawn after every keystroke.
 - A tap on the page hides the keyboard, so the page gets its room back. On iOS, so does dragging the editor's text down into the keyboard.
 - It follows the phone's light or dark appearance: the desk, the editor and the chips go dark, and the page stays white paper, as it prints.
 - While the text has errors, a banner over the page says what's wrong and on which line, and the page stays as it was.
@@ -109,7 +111,7 @@ The same Rust core, built as a static library for each ABI and linked into Nitro
 
 ## Numbers
 
-TBD: measured on an iPhone 17 and a Galaxy A14, in Release builds, with nothing else building or running. Tapping the timing chip runs the benchmark: a new document typeset once, then 73 keystrokes typed into it, each typeset and drawn before the next, then 10 PDF exports.
+TBD: measured on an iPhone 17 and a Galaxy A14, in Release builds, with nothing else building or running. Tapping the timing chip runs the benchmark: the paper sample typeset once in a new document, then 73 keystrokes typed into it, each typeset and drawn before the next, then 10 PDF exports.
 
 |                                                           | iPhone 17 | Galaxy A14 |
 | --------------------------------------------------------- | --------: | ---------: |

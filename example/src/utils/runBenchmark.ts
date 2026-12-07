@@ -6,7 +6,7 @@ import {
 } from "nitro-ui-typst";
 
 import { KEYSTROKES, KEYSTROKES_AFTER, PDF_EXPORTS } from "constants/BENCHMARK";
-import { DOCUMENT } from "constants/DOCUMENT";
+import { SAMPLES } from "constants/SAMPLES";
 import type { BenchmarkReport } from "types/BenchmarkReport";
 import { summarize } from "utils/summarize";
 
@@ -32,7 +32,10 @@ const typeKeystroke = async (
   typed: string,
   width: number
 ): Promise<Keystroke> => {
-  const text = DOCUMENT.replace(KEYSTROKES_AFTER, KEYSTROKES_AFTER + typed);
+  const text = SAMPLES.PAPER.text.replace(
+    KEYSTROKES_AFTER,
+    KEYSTROKES_AFTER + typed
+  );
   const start = performance.now();
   const result = await typeset(document, text, width);
   return {
@@ -49,7 +52,7 @@ const typeKeystroke = async (
  */
 export const runBenchmark = async (width: number): Promise<BenchmarkReport> => {
   const document = Typst.createDocument();
-  const first = await typeset(document, DOCUMENT, width);
+  const first = await typeset(document, SAMPLES.PAPER.text, width);
   const keystrokes: Keystroke[] = [];
   for (let length = 1; length <= KEYSTROKES.length; length += 1) {
     keystrokes.push(

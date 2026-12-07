@@ -19,6 +19,8 @@ import {
   useTypstValue,
 } from "nitro-ui-typst";
 
+import { SAMPLE_NAMES, SAMPLES } from "constants/SAMPLES";
+
 type RawPixelData = ReturnType<Image["toRawPixelData"]>;
 
 /** A5, in points, as Typst has it. */
@@ -473,6 +475,20 @@ describe("createTypstEditor", () => {
     expect(() => {
       microtasks[0]?.();
     }).toThrow(mistake);
+  });
+});
+
+describe("The demo", () => {
+  it("has samples that each typeset without an error", async () => {
+    const document = Typst.createDocument();
+    for (const name of SAMPLE_NAMES) {
+      const typeset = await document.typeset(SAMPLES[name].text, 0, WIDTH);
+      expect({ name, message: typeset.message }).toEqual({
+        name,
+        message: undefined,
+      });
+      expect(typeset.outcome).toBe("TYPESET");
+    }
   });
 });
 

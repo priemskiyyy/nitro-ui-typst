@@ -9,7 +9,8 @@ type EditorProps = {
   editor: TypstEditor;
 };
 
-// Typing sets the editor's text without re-rendering anything here: the page comes back on its own.
+// Typing sets the editor's text without re-rendering anything here: the page comes back on its own. A new sample
+// mounts a new editor, which starts from the editor's text.
 const Editor: React.FunctionComponent<EditorProps> = ({ editor }) => {
   const palette = usePalette();
 
