@@ -6,16 +6,17 @@ import ExportButton from "components/ExportButton";
 import TimingChip from "components/TimingChip";
 import { GUTTER } from "constants/LAYOUT";
 import { usePalette } from "hooks/usePalette";
+import type { BenchmarkState } from "types/BenchmarkState";
 
 type TopBarProps = {
   editor: TypstEditor;
-  isBenchmarking: boolean;
+  benchmarkStatus: BenchmarkState["status"];
   onBenchmarkPress: () => void;
 };
 
 const TopBar: React.FunctionComponent<TopBarProps> = ({
   editor,
-  isBenchmarking,
+  benchmarkStatus,
   onBenchmarkPress,
 }) => {
   const palette = usePalette();
@@ -40,7 +41,7 @@ const TopBar: React.FunctionComponent<TopBarProps> = ({
       </Text>
       <TimingChip
         timings={editor.timings}
-        isBenchmarking={isBenchmarking}
+        benchmarkStatus={benchmarkStatus}
         onPress={onBenchmarkPress}
       />
       <ExportButton editor={editor} />

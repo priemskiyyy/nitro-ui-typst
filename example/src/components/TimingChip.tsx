@@ -8,19 +8,20 @@ import {
 
 import { usePalette } from "hooks/usePalette";
 import { useTapGesture } from "hooks/useTapGesture";
+import type { BenchmarkState } from "types/BenchmarkState";
 import { formatMilliseconds } from "utils/formatMilliseconds";
 
 type TimingChipProps = {
   timings: ObservableValue<TypesetTimings | undefined>;
-  isBenchmarking: boolean;
+  benchmarkStatus: BenchmarkState["status"];
   onPress: () => void;
 };
 
 const labelOf = (
   timings: TypesetTimings | undefined,
-  isBenchmarking: boolean
+  benchmarkStatus: BenchmarkState["status"]
 ) => {
-  if (isBenchmarking) {
+  if (benchmarkStatus === "RUNNING") {
     return "Benchmarking…";
   }
   if (timings === undefined) {
@@ -37,7 +38,7 @@ const labelOf = (
 // benchmark.
 const TimingChip: React.FunctionComponent<TimingChipProps> = ({
   timings,
-  isBenchmarking,
+  benchmarkStatus,
   onPress,
 }) => {
   const palette = usePalette();
@@ -51,7 +52,7 @@ const TimingChip: React.FunctionComponent<TimingChipProps> = ({
       gestureRecognizers={tap}
     >
       <Text fontSize={13} fontWeight="medium" color={palette.INK_SOFT}>
-        {labelOf(current, isBenchmarking)}
+        {labelOf(current, benchmarkStatus)}
       </Text>
     </View>
   );

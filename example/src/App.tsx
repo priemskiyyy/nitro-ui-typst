@@ -33,7 +33,7 @@ const App: React.FunctionComponent = () => {
     >
       <TopBar
         editor={editor}
-        isBenchmarking={benchmark.state.status === "RUNNING"}
+        benchmarkStatus={benchmark.state.status}
         onBenchmarkPress={benchmark.run}
       />
       <Editor editor={editor} />
